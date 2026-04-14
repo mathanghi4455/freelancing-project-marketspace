@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Users — Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+    <div style="margin-bottom: 3rem;">
+        <a href="{{ url_for('admin.dashboard') }}" style="color: var(--text-muted); font-size: 0.875rem;"><i class="fas fa-arrow-left"></i> Back to Stats</a>
+        <h1 style="font-size: 2.5rem; margin-top: 1rem;">User Management</h1>
+    </div>
+
+    <div class="card" style="padding: 0; overflow: hidden;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="text-align: left; background: rgba(30, 41, 59, 1);">
+                    <th style="padding: 1.5rem 2rem; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">User</th>
+                    <th style="padding: 1.5rem 2rem; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Role</th>
+                    <th style="padding: 1.5rem 2rem; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Status</th>
+                    <th style="padding: 1.5rem 2rem; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Joined</th>
+                    <th style="padding: 1.5rem 2rem; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 1.5rem 2rem;">
+                            <div style="font-weight: 600;">{{ user.name }}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">{{ user.email }}</div>
+                        </td>
+                        <td style="padding: 1.5rem 2rem;">
+                            <span style="background: var(--bg-dark); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">{{ user.role.capitalize() }}</span>
+                        </td>
+                        <td style="padding: 1.5rem 2rem;">
+                            {% if user.is_active %}
+                                <span style="color: var(--secondary); font-size: 0.875rem;"><i class="fas fa-check-circle"></i> Active</span>
+                            {% else %}
+                                <span style="color: #ef4444; font-size: 0.875rem;"><i class="fas fa-ban"></i> Suspended</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1.5rem 2rem; color: var(--text-muted); font-size: 0.875rem;">
+                            {{ user.created_at.strftime('%Y-%m-%d') if user.created_at else 'N/A' }}
+                        </td>
+                        <td style="padding: 1.5rem 2rem; text-align: right;">
+                            <form action="{{ url_for('admin.toggle_user_status', user_id=user.id) }}" method="POST" style="display: inline;">
+                                <button type="submit" class="btn {% if user.is_active %}btn-outline{% else %}btn-primary{% endif %} btn-sm">
+                                    {% if user.is_active %}Suspend{% else %}Activate{% endif %}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

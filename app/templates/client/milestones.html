@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Milestones — {{ contract.project.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+    <div style="margin-bottom: 2rem;">
+        <a href="{{ url_for('client.dashboard') }}" style="color: var(--text-muted); font-size: 0.875rem;"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 350px; gap: 3rem;">
+        <main>
+            <div style="margin-bottom: 3rem;">
+                <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Project Milestones</h1>
+                <p style="color: var(--text-muted);">Define payment stages and track work progress for <span class="text-primary">{{ contract.project.title }}</span>.</p>
+            </div>
+
+            <!-- Milestone List -->
+            <div style="display: grid; gap: 1.5rem; margin-bottom: 4rem;">
+                <h2 style="font-size: 1.25rem;">Current Milestones</h2>
+                {% if milestones %}
+                    {% for ms in milestones %}
+                        <div class="card" style="padding: 1.5rem; border-left: 4px solid {% if ms.status == 'approved' %}var(--secondary){% elif ms.status == 'submitted' %}var(--accent){% else %}var(--border){% endif %};">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                <div>
+                                    <h3 style="margin-bottom: 0.25rem;">{{ ms.title }}</h3>
+                                    <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1rem;">{{ ms.description }}</p>
+                                    <div style="display: flex; gap: 1rem; align-items: center;">
+                                        <span style="font-weight: 700; font-size: 1.1rem;">${{ "%.2f"|format(ms.amount) }}</span>
+                                        <span style="color: var(--text-muted);">Due: {{ ms.due_date.strftime('%b %d, %Y') if ms.due_date else 'Not set' }}</span>
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    {% if ms.status == 'pending' %}
+                                        <span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Pending Work</span>
+                                    {% elif ms.status == 'submitted' %}
+                                        <form action="{{ url_for('client.approve_milestone', milestone_id=ms.id) }}" method="POST">
+                                            <button type="submit" class="btn btn-primary btn-sm">Approve & Pay</button>
+                                        </form>
+                                    {% elif ms.status == 'approved' %}
+                                        <span class="text-secondary" style="font-weight: 700;"><i class="fas fa-check-circle"></i> Paid</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="card text-center" style="padding: 3rem;">
+                        <p style="color: var(--text-muted);">No milestones defined. Create one below to get started.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Add Milestone Form -->
+            <div class="card" style="padding: 2.5rem;">
+                <h2 style="font-size: 1.25rem; margin-bottom: 1.5rem;">Create New Milestone</h2>
+                <form action="{{ url_for('client.add_milestone', contract_id=contract.id) }}" method="POST">
+                    <div style="margin-bottom: 1.5rem;">
+                        <label for="title" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Milestone Title</label>
+                        <input type="text" id="title" name="title" required placeholder="e.g. Initial Prototype / Final Delivery" 
+                               style="width: 100%; padding: 0.8rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 8px; color: white;">
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <label for="description" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Deliverables Summary</label>
+                        <textarea id="description" name="description" rows="3" 
+                                  style="width: 100%; padding: 0.8rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 8px; color: white; resize: vertical;"></textarea>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+                        <div>
+                            <label for="amount" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Amount ($)</label>
+                            <input type="number" id="amount" name="amount" required step="0.01"
+                                   style="width: 100%; padding: 0.8rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 8px; color: white;">
+                        </div>
+                        <div>
+                            <label for="due_date" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Target Due Date</label>
+                            <input type="date" id="due_date" name="due_date" 
+                                   style="width: 100%; padding: 0.8rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 8px; color: white;">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-outline" style="width: 100%; justify-content: center;">Create Milestone</button>
+                </form>
+            </div>
+        </main>
+
+        <aside>
+            <div class="card" style="padding: 2rem; position: sticky; top: 100px;">
+                <h3 style="margin-bottom: 1.5rem;">Contract Summary</h3>
+                <div style="display: grid; gap: 1.5rem;">
+                    <div>
+                        <span style="display: block; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Freelancer</span>
+                        <span style="font-weight: 600;">{{ contract.freelancer.name }}</span>
+                    </div>
+                    <div>
+                        <span style="display: block; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Total Budget</span>
+                        <span style="font-size: 1.5rem; font-weight: 800; color: var(--text-main);">${{ "%.2f"|format(contract.agreed_amount) }}</span>
+                    </div>
+                    <div>
+                        <span style="display: block; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.5rem;">Budget Utilization</span>
+                        <div style="width: 100%; height: 8px; background: var(--bg-dark); border-radius: 10px; overflow: hidden;">
+                            {% set total_ms = milestones|sum(attribute='amount') %}
+                            {% set percent = (total_ms / contract.agreed_amount * 100)|round %}
+                            <div style="width: {{ percent }}%; height: 100%; background: var(--primary);"></div>
+                        </div>
+                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">{{ percent }}% of budget allocated</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<style>
+    input:focus, textarea:focus { border-color: var(--primary) !important; outline: none; }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+</style>
+{% endblock %}

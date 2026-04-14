@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Messages — Freelancer{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+    <div style="height: calc(100vh - 200px); display: grid; grid-template-columns: 350px 1fr; gap: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden;">
+        
+        <!-- Sidebar: Thread List -->
+        <aside style="border-right: 1px solid var(--border); display: flex; flex-direction: column;">
+            <div style="padding: 1.5rem; border-bottom: 1px solid var(--border);">
+                <h2 style="font-size: 1.25rem;">Messages</h2>
+            </div>
+            
+            <div style="flex: 1; overflow-y: auto;">
+                {% if threads %}
+                    {% for other_user, last_msg in threads.items() %}
+                        <a href="{{ url_for('messages.chat', user_id=other_user.id) }}" 
+                           style="display: flex; gap: 1rem; padding: 1.5rem; border-bottom: 1px solid var(--border); transition: all 0.3s ease; {% if active_chat and other_user.id == active_chat.id %}background: rgba(37, 99, 235, 0.1); border-left: 4px solid var(--primary);{% endif %}" class="thread-item">
+                            <div style="width: 48px; height: 48px; background: var(--bg-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); flex-shrink: 0;">
+                                <i class="fas fa-user" style="color: var(--text-muted);"></i>
+                            </div>
+                            <div style="overflow: hidden;">
+                                <h4 style="font-size: 0.95rem; margin-bottom: 0.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ other_user.name }}</h4>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ last_msg.body }}</p>
+                            </div>
+                        </a>
+                    {% endfor %}
+                {% else %}
+                    <div style="padding: 2rem; text-align: center; color: var(--text-muted);">
+                        <p>No conversations yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </aside>
+
+        <!-- Main: Chat Window -->
+        <main style="display: flex; flex-direction: column; background: rgba(15, 23, 42, 0.2);">
+            {% if active_chat %}
+                <!-- Chat Header -->
+                <div style="padding: 1.5rem; border-bottom: 1px solid var(--border); background: var(--bg-card); display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="width: 40px; height: 40px; background: var(--bg-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid var(--primary);">
+                            <i class="fas fa-user" style="color: var(--primary);"></i>
+                        </div>
+                        <h3 style="font-size: 1.1rem;">{{ active_chat.name }}</h3>
+                    </div>
+                </div>
+
+                <!-- Message History -->
+                <div id="chat-messages" style="flex: 1; overflow-y: auto; padding: 2rem; display: flex; flex-direction: column; gap: 1.5rem;">
+                    {% for msg in messages %}
+                        <div style="max-width: 70%; {% if msg.sender_id == current_user.id %}align-self: flex-end; text-align: right;{% else %}align-self: flex-start;{% endif %}">
+                            <div style="padding: 1rem 1.5rem; border-radius: 18px; font-size: 0.95rem; line-height: 1.5; {% if msg.sender_id == current_user.id %}background: var(--primary); color: white; border-bottom-right-radius: 4px;{% else %}background: var(--bg-dark); border: 1px solid var(--border); border-bottom-left-radius: 4px;{% endif %}">
+                                {{ msg.body }}
+                            </div>
+                            <span style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.5rem; display: block;">{{ msg.sent_at.strftime('%H:%M') }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Message Input -->
+                <div style="padding: 1.5rem; background: var(--bg-card); border-top: 1px solid var(--border);">
+                    <form action="{{ url_for('messages.send_message', receiver_id=active_chat.id) }}" method="POST" style="display: flex; gap: 1rem;">
+                        <input type="text" name="body" required placeholder="Type your message..." 
+                               style="flex: 1; padding: 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white; outline: none;">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            {% else %}
+                <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted);">
+                    <i class="fas fa-comments" style="font-size: 4rem; margin-bottom: 2rem; opacity: 0.2;"></i>
+                    <p>Select a thread to start messaging</p>
+                </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+
+<script>
+    // Auto-scroll to bottom of chat
+    const chatBox = document.getElementById('chat-messages');
+    if (chatBox) {
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+</script>
+
+<style>
+    .thread-item:hover { background: rgba(255, 255, 255, 0.05); }
+    input:focus { border-color: var(--primary); }
+</style>
+{% endblock %}

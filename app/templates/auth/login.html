@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Login — Freelancer{% endblock %}
+
+{% block content %}
+<section style="padding: 4rem 0; min-height: 80vh; display: flex; align-items: center;">
+    <div class="container" style="max-width: 450px;">
+        <div class="card" style="padding: 3rem;">
+            <h2 style="font-size: 2rem; margin-bottom: 0.5rem; text-align: center;">Welcome Back</h2>
+            <p style="color: var(--text-muted); text-align: center; margin-bottom: 2.5rem;">Enter your credentials to access your dashboard.</p>
+            
+            <form action="{{ url_for('auth.login') }}" method="POST">
+                <div style="margin-bottom: 1.5rem;">
+                    <label for="email" style="display: block; font-weight: 500; margin-bottom: 0.5rem;">Email Address</label>
+                    <input type="email" id="email" name="email" required style="width: 100%; padding: 0.8rem 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white; outline: none;">
+                </div>
+
+                <div style="margin-bottom: 1rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <label for="password" style="font-weight: 500;">Password</label>
+                        <a href="#" style="font-size: 0.875rem; color: var(--primary);">Forgot Password?</a>
+                    </div>
+                    <input type="password" id="password" name="password" required style="width: 100%; padding: 0.8rem 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white; outline: none;">
+                </div>
+
+                <div style="margin-bottom: 2.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <input type="checkbox" id="remember" name="remember" style="width: 1rem; height: 1rem; accent-color: var(--primary);">
+                    <label for="remember" style="font-size: 0.875rem; color: var(--text-muted);">Remember for 30 days</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; justify-content: center;">Sign In</button>
+            </form>
+            
+            <p style="text-align: center; margin-top: 2rem; color: var(--text-muted);">
+                New to Freelancer? <a href="{{ url_for('auth.register') }}" style="color: var(--primary); font-weight: 600;">Create Account</a>
+            </p>
+        </div>
+    </div>
+</section>
+
+<style>
+    input:focus { border-color: var(--primary) !important; }
+</style>
+{% endblock %}

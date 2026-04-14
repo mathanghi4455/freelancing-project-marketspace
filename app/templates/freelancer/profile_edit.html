@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Professional Profile — Freelancer{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+    <div style="max-width: 800px; margin: 0 auto;">
+        <div class="card" style="padding: 3rem;">
+            <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Professional Profile</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2.5rem;">Update your details to help clients find you.</p>
+            
+            <form action="{{ url_for('freelancer.edit_profile') }}" method="POST">
+                <!-- Headline -->
+                <div style="margin-bottom: 2rem;">
+                    <label for="headline" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Professional Headline</label>
+                    <input type="text" id="headline" name="headline" value="{{ profile.headline or '' }}" 
+                           placeholder="e.g. Senior Full Stack Developer & UI Designer" 
+                           style="width: 100%; padding: 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white;">
+                </div>
+
+                <!-- Bio -->
+                <div style="margin-bottom: 2rem;">
+                    <label for="bio" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Bio / About Me</label>
+                    <textarea id="bio" name="bio" rows="6" 
+                              style="width: 100%; padding: 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white; resize: vertical;">{{ current_user.bio or '' }}</textarea>
+                </div>
+
+                <!-- Skills -->
+                <div style="margin-bottom: 2rem;">
+                    <label for="skills" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Skills</label>
+                    <input type="text" id="skills" name="skills" value="{{ profile.skills|join(', ') if profile.skills else '' }}" 
+                           placeholder="e.g. Python, SQL, JavaScript, AWS (comma separated)" 
+                           style="width: 100%; padding: 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white;">
+                </div>
+
+                <!-- Rate and Exp -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                    <div>
+                        <label for="hourly_rate" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Hourly Rate ($)</label>
+                        <input type="number" id="hourly_rate" name="hourly_rate" value="{{ profile.hourly_rate or 0 }}" 
+                               style="width: 100%; padding: 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white;">
+                    </div>
+                    <div>
+                        <label for="experience_years" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Years of Experience</label>
+                        <input type="number" id="experience_years" name="experience_years" value="{{ profile.experience_years or 0 }}" 
+                               style="width: 100%; padding: 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white;">
+                    </div>
+                </div>
+
+                <!-- Availability -->
+                <div style="margin-bottom: 3rem;">
+                    <label for="availability" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Availability</label>
+                    <select id="availability" name="availability" 
+                            style="width: 100%; padding: 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white; outline: none;">
+                        <option value="full-time" {% if profile.availability == 'full-time' %}selected{% endif %}>Full Time</option>
+                        <option value="part-time" {% if profile.availability == 'part-time' %}selected{% endif %}>Part Time</option>
+                        <option value="not-available" {% if profile.availability == 'not-available' %}selected{% endif %}>Not Available</option>
+                    </select>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1; padding: 1rem; justify-content: center;">Save Profile</button>
+                    <a href="{{ url_for('freelancer.dashboard') }}" class="btn btn-outline" style="flex: 0.5; padding: 1rem; justify-content: center;">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    input:focus, textarea:focus, select:focus { border-color: var(--primary) !important; outline: none; }
+</style>
+{% endblock %}

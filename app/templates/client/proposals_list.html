@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Proposals for {{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+    <div style="margin-bottom: 2rem;">
+        <a href="{{ url_for('client.dashboard') }}" style="color: var(--text-muted); font-size: 0.875rem;"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem;">
+        <div>
+            <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Review Proposals</h1>
+            <p style="color: var(--text-muted);">Showing {{ proposals|length }} applicant(s) for "<span class="text-primary">{{ project.title }}</span>"</p>
+        </div>
+        <div style="text-align: right;">
+            <p style="font-size: 0.875rem; color: var(--text-muted);">Budget: <span style="font-weight: 700; color: var(--text-main);">${{ project.budget_min }} - ${{ project.budget_max }}</span></p>
+        </div>
+    </div>
+
+    <div style="display: grid; gap: 2rem;">
+        {% if proposals %}
+            {% for proposal in proposals %}
+                <div class="card" style="padding: 2.5rem;">
+                    <div style="display: grid; grid-template-columns: 80px 1fr 250px; gap: 2rem;">
+                        <!-- Freelancer Avatar -->
+                        <div style="width: 80px; height: 80px; background: var(--bg-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid var(--primary);">
+                            <i class="fas fa-user-ninja" style="font-size: 2rem; color: var(--primary);"></i>
+                        </div>
+
+                        <!-- Proposal Content -->
+                        <div>
+                            <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem;">
+                                <h3 style="margin: 0;">{{ proposal.freelancer.name }}</h3>
+                                <span style="background: rgba(16, 185, 129, 0.1); color: var(--secondary); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">{{ proposal.status.capitalize() }}</span>
+                            </div>
+                            <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem; white-space: pre-wrap;">{{ proposal.cover_letter }}</p>
+                            
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                {% if proposal.freelancer.freelancer_profile.skills %}
+                                    {% for skill in proposal.freelancer.freelancer_profile.skills %}
+                                        <span style="background: var(--bg-dark); padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem; border: 1px solid var(--border);">{{ skill }}</span>
+                                    {% endfor %}
+                                {% else %}
+                                    <span style="color: var(--text-muted); font-size: 0.75rem;">No skills listed.</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Bid Details -->
+                        <div style="border-left: 1px solid var(--border); padding-left: 2rem;">
+                            <div style="margin-bottom: 1.5rem;">
+                                <span style="display: block; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Bid Amount</span>
+                                <span style="font-size: 2rem; font-weight: 800; color: var(--text-main);">${{ proposal.bid_amount }}</span>
+                            </div>
+                            <div style="margin-bottom: 2rem;">
+                                <span style="display: block; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Delivery Time</span>
+                                <span style="font-weight: 600;">{{ proposal.estimated_days }} Days</span>
+                            </div>
+
+                            <div style="display: grid; gap: 0.75rem;">
+                                <form action="{{ url_for('proposals.accept_proposal', proposal_id=proposal.id) }}" method="POST">
+                                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Hire Freelancer</button>
+                                </form>
+                                <a href="{{ url_for('public.freelancer_detail', user_id=proposal.freelancer.id) }}" class="btn btn-outline" style="width: 100%; justify-content: center;">View Profile</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="card text-center" style="padding: 5rem;">
+                <i class="fas fa-inbox" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1.5rem;"></i>
+                <h3>No proposals yet</h3>
+                <p style="color: var(--text-muted);">Waiting for freelancers to apply to your project.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

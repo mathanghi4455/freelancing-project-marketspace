@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Leave a Review — Freelancer{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+    <div style="max-width: 600px; margin: 0 auto;">
+        <div class="card" style="padding: 3rem;">
+            <h2 style="font-size: 2rem; margin-bottom: 0.5rem; text-align: center;">Share Your Experience</h2>
+            <p style="color: var(--text-muted); text-align: center; margin-bottom: 3rem;">Your feedback helps build trust in the community.</p>
+            
+            <form action="{{ url_for('public.leave_review', contract_id=contract.id) }}" method="POST">
+                <!-- Rating -->
+                <div style="margin-bottom: 2rem; text-align: center;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 1rem;">How would you rate {{ reviewee.name }}?</label>
+                    <div class="star-rating" style="display: flex; justify-content: center; gap: 0.5rem; font-size: 2rem;">
+                        <input type="radio" name="rating" value="5" id="5" required style="display: none;"><label for="5" class="star"><i class="fas fa-star"></i></label>
+                        <input type="radio" name="rating" value="4" id="4" style="display: none;"><label for="4" class="star"><i class="fas fa-star"></i></label>
+                        <input type="radio" name="rating" value="3" id="3" style="display: none;"><label for="3" class="star"><i class="fas fa-star"></i></label>
+                        <input type="radio" name="rating" value="2" id="2" style="display: none;"><label for="2" class="star"><i class="fas fa-star"></i></label>
+                        <input type="radio" name="rating" value="1" id="1" style="display: none;"><label for="1" class="star"><i class="fas fa-star"></i></label>
+                    </div>
+                </div>
+
+                <!-- Comment -->
+                <div style="margin-bottom: 3rem;">
+                    <label for="comment" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Public Comment</label>
+                    <textarea id="comment" name="comment" rows="6" required placeholder="What was it like working together?"
+                              style="width: 100%; padding: 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white; resize: vertical;"></textarea>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center; padding: 1rem;">Complete Review</button>
+                    <a href="{{ url_for('public.index') }}" class="btn btn-outline" style="flex: 0.4; justify-content: center;">Skip</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .star { color: var(--border); cursor: pointer; transition: all 0.2s ease; }
+    .star-rating input:checked ~ label, 
+    .star-rating label:hover, 
+    .star-rating label:hover ~ label { color: var(--accent); }
+    
+    /* Reverse order for CSS sibling selector logic */
+    .star-rating { flex-direction: row-reverse; }
+    
+    textarea:focus { border-color: var(--primary) !important; outline: none; }
+</style>
+{% endblock %}

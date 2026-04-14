@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Post a New Project — Freelancer{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+    <div style="max-width: 800px; margin: 0 auto;">
+        <div class="card" style="padding: 3rem;">
+            <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Post a New Project</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2.5rem;">Describe the work you need done and reach top freelancers.</p>
+            
+            <form action="{{ url_for('client.post_project') }}" method="POST">
+                <!-- Title -->
+                <div style="margin-bottom: 2rem;">
+                    <label for="title" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Project Title</label>
+                    <input type="text" id="title" name="title" required placeholder="e.g. Build a Responsive Portfolio Website" 
+                           style="width: 100%; padding: 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white;">
+                    <small style="color: var(--text-muted); display: block; mt: 0.5rem;">A clear, concise title attracts better candidates.</small>
+                </div>
+
+                <!-- Description -->
+                <div style="margin-bottom: 2rem;">
+                    <label for="description" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Project Description</label>
+                    <textarea id="description" name="description" rows="8" required placeholder="Describe the scope, requirements, and deliverables..."
+                              style="width: 100%; padding: 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white; resize: vertical;"></textarea>
+                </div>
+
+                <!-- Skills -->
+                <div style="margin-bottom: 2rem;">
+                    <label for="skills" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Required Skills</label>
+                    <input type="text" id="skills" name="skills" placeholder="e.g. Python, React, UI Design (comma separated)" 
+                           style="width: 100%; padding: 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white;">
+                </div>
+
+                <!-- Budget -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                    <div>
+                        <label for="budget_min" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Min Budget ($)</label>
+                        <input type="number" id="budget_min" name="budget_min" required placeholder="500"
+                               style="width: 100%; padding: 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white;">
+                    </div>
+                    <div>
+                        <label for="budget_max" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Max Budget ($)</label>
+                        <input type="number" id="budget_max" name="budget_max" required placeholder="2000"
+                               style="width: 100%; padding: 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white;">
+                    </div>
+                </div>
+
+                <!-- Deadline -->
+                <div style="margin-bottom: 3rem;">
+                    <label for="deadline" style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Project Deadline</label>
+                    <input type="date" id="deadline" name="deadline" required
+                           style="width: 100%; padding: 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white;">
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1; padding: 1rem; justify-content: center;">Publish Project</button>
+                    <a href="{{ url_for('client.dashboard') }}" class="btn btn-outline" style="flex: 0.5; padding: 1rem; justify-content: center;">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    input:focus, textarea:focus { border-color: var(--primary) !important; outline: none; }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+        filter: invert(1);
+    }
+</style>
+{% endblock %}

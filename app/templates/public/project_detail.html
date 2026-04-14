@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ project.title }} — Freelancer{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+    <div style="display: grid; grid-template-columns: 1fr 350px; gap: 3rem;">
+        <!-- Left: Project Info -->
+        <main>
+            <div style="margin-bottom: 2rem;">
+                <a href="{{ url_for('public.projects') }}" style="color: var(--text-muted); font-size: 0.875rem;"><i class="fas fa-arrow-left"></i> Back to Projects</a>
+            </div>
+
+            <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">{{ project.title }}</h1>
+            
+            <div style="display: flex; gap: 2rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 1.5rem 0; margin-bottom: 2rem; color: var(--text-muted);">
+                <div>
+                    <span style="display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;">Budget</span>
+                    <span style="color: var(--text-main); font-weight: 700; font-size: 1.1rem;">${{ project.budget_min }} - ${{ project.budget_max }}</span>
+                </div>
+                <div>
+                    <span style="display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;">Posted</span>
+                    <span style="color: var(--text-main); font-weight: 700; font-size: 1.1rem;">{{ project.created_at.strftime('%b %d, %Y') }}</span>
+                </div>
+                <div>
+                    <span style="display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;">Deadline</span>
+                    <span style="color: var(--text-main); font-weight: 700; font-size: 1.1rem;">{{ project.deadline.strftime('%b %d, %Y') if project.deadline else 'Not set' }}</span>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 3rem;">
+                <h3 style="margin-bottom: 1rem;">Description</h3>
+                <p style="color: var(--text-muted); line-height: 1.8; white-space: pre-wrap;">{{ project.description }}</p>
+            </div>
+
+            <div style="margin-bottom: 3rem;">
+                <h3 style="margin-bottom: 1rem;">Skills Required</h3>
+                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                    {% if project.required_skills %}
+                        {% for skill in project.required_skills %}
+                            <span style="background: var(--bg-card); padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--border); transition: all 0.3s ease;">{{ skill }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: var(--text-muted); font-size: 0.875rem;">No specific skills required.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+
+        <!-- Right: Apply Sidebar -->
+        <aside>
+            <div class="card" style="padding: 2rem; position: sticky; top: 100px;">
+                <h3 style="margin-bottom: 1.5rem;">Interested?</h3>
+                
+                {% if current_user.is_authenticated %}
+                    {% if current_user.role == 'freelancer' %}
+                        <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.5rem;">Submit your best proposal to land this project.</p>
+                        <a href="{{ url_for('proposals.submit_proposal', project_id=project.id) }}" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 1rem;">Submit a Proposal</a>
+                    {% else %}
+                        <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid var(--accent); padding: 1rem; border-radius: 12px; color: var(--accent); font-size: 0.875rem;">
+                            You are logged in as a Client. Only freelancers can apply.
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.5rem;">You need to be logged in as a freelancer to apply.</p>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 1rem;">Log In to Apply</a>
+                {% endif %}
+
+                <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border);">
+                    <h4 style="margin-bottom: 1rem;">About the Client</h4>
+                    <p style="font-weight: 600;">{{ project.client.name }}</p>
+                    <p style="color: var(--text-muted); font-size: 0.875rem;"><i class="fas fa-check-circle text-primary"></i> Payment Verified</p>
+                    <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem;"><i class="fas fa-star text-accent"></i> 4.9 (24 reviews)</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

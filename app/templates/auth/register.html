@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Join Freelancer — Sign Up{% endblock %}
+
+{% block content %}
+<section style="padding: 4rem 0; min-height: 80vh; display: flex; align-items: center;">
+    <div class="container" style="max-width: 500px;">
+        <div class="card" style="padding: 3rem;">
+            <h2 style="font-size: 2rem; margin-bottom: 0.5rem; text-align: center;">Create Account</h2>
+            <p style="color: var(--text-muted); text-align: center; margin-bottom: 2.5rem;">Join the future of professional work.</p>
+            
+            <form action="{{ url_for('auth.register') }}" method="POST">
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; font-weight: 500; margin-bottom: 0.5rem; color: var(--text-muted);">Join as a</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <label class="role-option" style="cursor: pointer; position: relative;">
+                            <input type="radio" name="role" value="freelancer" checked style="position: absolute; opacity: 0;">
+                            <div class="role-box" style="padding: 1rem; border: 1px solid var(--border); border-radius: 12px; text-align: center;">
+                                <i class="fas fa-user-ninja" style="display: block; margin-bottom: 0.5rem;"></i>
+                                Freelancer
+                            </div>
+                        </label>
+                        <label class="role-option" style="cursor: pointer; position: relative;">
+                            <input type="radio" name="role" value="client" style="position: absolute; opacity: 0;">
+                            <div class="role-box" style="padding: 1rem; border: 1px solid var(--border); border-radius: 12px; text-align: center;">
+                                <i class="fas fa-building" style="display: block; margin-bottom: 0.5rem;"></i>
+                                Client
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label for="name" style="display: block; font-weight: 500; margin-bottom: 0.5rem;">Full Name</label>
+                    <input type="text" id="name" name="name" required placeholder="John Doe" style="width: 100%; padding: 0.8rem 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white; outline: none;">
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label for="email" style="display: block; font-weight: 500; margin-bottom: 0.5rem;">Email Address</label>
+                    <input type="email" id="email" name="email" required placeholder="name@company.com" style="width: 100%; padding: 0.8rem 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white; outline: none;">
+                </div>
+
+                <div style="margin-bottom: 2.5rem;">
+                    <label for="password" style="display: block; font-weight: 500; margin-bottom: 0.5rem;">Password</label>
+                    <input type="password" id="password" name="password" required placeholder="••••••••" style="width: 100%; padding: 0.8rem 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: white; outline: none;">
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; justify-content: center;">Create Free Account</button>
+            </form>
+            
+            <p style="text-align: center; margin-top: 2rem; color: var(--text-muted);">
+                Already have an account? <a href="{{ url_for('auth.login') }}" style="color: var(--primary); font-weight: 600;">Log In</a>
+            </p>
+        </div>
+    </div>
+</section>
+
+<style>
+    input:focus { border-color: var(--primary) !important; }
+    input[type="radio"]:checked + .role-box {
+        border-color: var(--primary) !important;
+        background: rgba(37, 99, 235, 0.1);
+        color: var(--primary);
+    }
+</style>
+{% endblock %}

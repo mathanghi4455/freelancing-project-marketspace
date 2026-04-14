@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}My Earnings — Freelancer{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+    <div style="margin-bottom: 4rem;">
+        <h1 style="font-size: 3rem; margin-bottom: 0.5rem;">Earnings Report</h1>
+        <p style="color: var(--text-muted);">Track your income, pending reviews, and payment history.</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; margin-bottom: 4rem;">
+        <div class="card" style="background: linear-gradient(135deg, var(--bg-card) 0%, #1e293b 100%);">
+            <p style="color: var(--text-muted); font-size: 0.875rem;">Total Earned</p>
+            <h2 style="font-size: 2.5rem; color: var(--secondary);">${{ "%.2f"|format(total_earned) }}</h2>
+        </div>
+        <div class="card">
+            <p style="color: var(--text-muted); font-size: 0.875rem;">Pending Approval</p>
+            <h2 style="font-size: 2.5rem; color: var(--accent);">${{ "%.2f"|format(total_pending) }}</h2>
+        </div>
+        <div class="card">
+            <p style="color: var(--text-muted); font-size: 0.875rem;">Active Contracts</p>
+            <h2 style="font-size: 2.5rem;">{{ contracts|length }}</h2>
+        </div>
+    </div>
+
+    <!-- Detailed History -->
+    <div class="card" style="padding: 0; overflow: hidden;">
+        <div style="padding: 2rem; border-bottom: 1px solid var(--border);">
+            <h3>Payment History</h3>
+        </div>
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="text-align: left; background: rgba(30, 41, 59, 0.5);">
+                    <th style="padding: 1.5rem 2rem; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Milestone</th>
+                    <th style="padding: 1.5rem 2rem; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Project</th>
+                    <th style="padding: 1.5rem 2rem; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Amount</th>
+                    <th style="padding: 1.5rem 2rem; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if milestones %}
+                    {% for ms in milestones %}
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 1.5rem 2rem; font-weight: 500;">{{ ms.title }}</td>
+                            <td style="padding: 1.5rem 2rem; color: var(--text-muted);">{{ ms.contract.project.title }}</td>
+                            <td style="padding: 1.5rem 2rem; font-weight: 700;">${{ "%.2f"|format(ms.amount) }}</td>
+                            <td style="padding: 1.5rem 2rem;">
+                                {% if ms.status == 'approved' %}
+                                    <span style="color: var(--secondary); font-size: 0.875rem; font-weight: 600;"><i class="fas fa-check"></i> Paid</span>
+                                {% elif ms.status == 'submitted' %}
+                                    <span style="color: var(--accent); font-size: 0.875rem;">Pending</span>
+                                {% else %}
+                                    <span style="color: var(--text-muted); font-size: 0.875rem;">Draft</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="4" style="padding: 4rem; text-align: center; color: var(--text-muted);">No transaction history found.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

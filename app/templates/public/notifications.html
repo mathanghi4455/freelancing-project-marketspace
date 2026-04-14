@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Your Notifications — Freelancer{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+    <div style="max-width: 800px; margin: 0 auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem;">
+            <h1 style="font-size: 2.5rem;">Notifications</h1>
+            <form action="{{ url_for('public.mark_notifications_read') }}" method="POST">
+                <button type="submit" class="text-primary" style="background: none; border: none; font-weight: 600; cursor: pointer;">Mark all as read</button>
+            </form>
+        </div>
+
+        <div style="display: grid; gap: 1rem;">
+            {% if notifications %}
+                {% for n in notifications %}
+                    <div class="card" style="padding: 1.5rem; {% if not n.is_read %}border-left: 4px solid var(--accent); background: rgba(245, 158, 11, 0.03);{% endif %} transition: all 0.3s ease;">
+                        <div style="display: flex; gap: 1.5rem; align-items: center;">
+                            <div style="width: 50px; height: 50px; background: var(--bg-dark); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                                {% if n.type == 'hire' %}<i class="fas fa-briefcase" style="color: var(--secondary);"></i>
+                                {% elif n.type == 'payment' %}<i class="fas fa-hand-holding-usd" style="color: #10b981;"></i>
+                                {% elif n.type == 'proposal' %}<i class="fas fa-paper-plane" style="color: var(--primary);"></i>
+                                {% else %}<i class="fas fa-bell" style="color: var(--accent);"></i>{% endif %}
+                            </div>
+                            <div style="flex: 1;">
+                                <p style="font-size: 1rem; margin-bottom: 0.25rem; {% if not n.is_read %}font-weight: 600;{% endif %}">{{ n.message }}</p>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">{{ n.created_at.strftime('%b %d, %H:%M') }}</span>
+                            </div>
+                            {% if not n.is_read %}
+                                <div style="width: 8px; height: 8px; background: var(--accent); border-radius: 50%;"></div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="card text-center" style="padding: 5rem;">
+                    <i class="fas fa-bell-slash" style="font-size: 3rem; color: var(--text-muted); opacity: 0.2; margin-bottom: 1.5rem;"></i>
+                    <p style="color: var(--text-muted);">No notifications yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

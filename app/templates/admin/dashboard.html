@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Control Panel — Freelancer{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+    <div style="margin-bottom: 3rem;">
+        <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Platform Stats</h1>
+        <p style="color: var(--text-muted);">Real-time overview of your marketplace activity.</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2rem; margin-bottom: 4rem;">
+        <div class="card">
+            <p style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; margin-bottom: 0.5rem;">Registered Users</p>
+            <h2 style="font-size: 2.5rem;">{{ stats.users }}</h2>
+        </div>
+        <div class="card">
+            <p style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; margin-bottom: 0.5rem;">Total Projects</p>
+            <h2 style="font-size: 2.5rem;">{{ stats.projects }}</h2>
+        </div>
+        <div class="card">
+            <p style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; margin-bottom: 0.5rem;">Active Contracts</p>
+            <h2 style="font-size: 2.5rem; color: var(--secondary);">{{ stats.contracts }}</h2>
+        </div>
+        <div class="card">
+            <p style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; margin-bottom: 0.5rem;">Total Volume</p>
+            <h2 style="font-size: 2.5rem; color: var(--accent);">${{ "%.2f"|format(stats.volume) }}</h2>
+        </div>
+        <div class="card">
+            <p style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; margin-bottom: 0.5rem;">Active Disputes</p>
+            <h2 style="font-size: 2.5rem;"><a href="{{ url_for('admin.manage_disputes') }}" style="color: #ef4444;">{{ stats.disputes }}</a></h2>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;">
+        <!-- Recent Users -->
+        <div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem;">
+                <h3>Recent Users</h3>
+                <a href="{{ url_for('admin.manage_users') }}" class="text-primary" style="font-size: 0.875rem;">View All Users</a>
+            </div>
+            <div class="card" style="padding: 0;">
+                {% for user in recent_users %}
+                    <div style="padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <p style="font-weight: 600; font-size: 0.95rem;">{{ user.name }}</p>
+                            <p style="color: var(--text-muted); font-size: 0.75rem;">{{ user.email }} • {{ user.role.capitalize() }}</p>
+                        </div>
+                        <span style="font-size: 0.7rem; color: var(--text-muted);">ID: #{{ user.id }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Recent Projects -->
+        <div>
+             <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem;">
+                <h3>New Project Listings</h3>
+                <a href="{{ url_for('public.projects') }}" class="text-primary" style="font-size: 0.875rem;">View All Listings</a>
+            </div>
+            <div class="card" style="padding: 0;">
+                {% for project in recent_projects %}
+                    <div style="padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <p style="font-weight: 600; font-size: 0.95rem;">{{ project.title }}</p>
+                            <p style="color: var(--text-muted); font-size: 0.75rem;">Budget: ${{ project.budget_max }}</p>
+                        </div>
+                        <span style="background: rgba(30, 41, 59, 1); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.7rem;">{{ project.status }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

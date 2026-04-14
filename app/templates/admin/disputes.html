@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Dispute Resolution — Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+    <div style="margin-bottom: 3rem;">
+        <a href="{{ url_for('admin.dashboard') }}" style="color: var(--text-muted); font-size: 0.875rem;"><i class="fas fa-arrow-left"></i> Back to Stats</a>
+        <h1 style="font-size: 2.5rem; margin-top: 1rem;">Dispute Resolution</h1>
+    </div>
+
+    <div class="card" style="padding: 0; overflow: hidden;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="text-align: left; background: rgba(30, 41, 59, 1);">
+                    <th style="padding: 1.5rem 2rem; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Contract</th>
+                    <th style="padding: 1.5rem 2rem; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Parties</th>
+                    <th style="padding: 1.5rem 2rem; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Amount</th>
+                    <th style="padding: 1.5rem 2rem; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; text-align: right;">Resolution</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if contracts %}
+                    {% for contract in contracts %}
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 1.5rem 2rem;">
+                                <div style="font-weight: 600;">{{ contract.project.title }}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">ID: #{{ contract.id }}</div>
+                            </td>
+                            <td style="padding: 1.5rem 2rem;">
+                                <div style="font-size: 0.875rem;"><strong>Client:</strong> {{ contract.client.name }}</div>
+                                <div style="font-size: 0.875rem;"><strong>Freelancer:</strong> {{ contract.freelancer.name }}</div>
+                            </td>
+                            <td style="padding: 1.5rem 2rem;">
+                                <span style="font-weight: 700;">${{ contract.agreed_amount }}</span>
+                            </td>
+                            <td style="padding: 1.5rem 2rem; text-align: right;">
+                                <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                                    <form action="{{ url_for('admin.resolve_dispute', contract_id=contract.id) }}" method="POST">
+                                        <input type="hidden" name="status" value="completed">
+                                        <button type="submit" class="btn btn-secondary btn-sm" style="background: #10b981; border: none;">Pay Freelancer</button>
+                                    </form>
+                                    <form action="{{ url_for('admin.resolve_dispute', contract_id=contract.id) }}" method="POST">
+                                        <input type="hidden" name="status" value="cancelled">
+                                        <button type="submit" class="btn btn-primary btn-sm" style="background: #ef4444; border: none;">Refund Client</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="4" style="padding: 5rem; text-align: center; color: var(--text-muted);">
+                            <i class="fas fa-check-double" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.2;"></i>
+                            <p>All quiet! No active disputes.</p>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
